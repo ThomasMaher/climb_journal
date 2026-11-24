@@ -13,6 +13,7 @@ json.extract! @session, :id, :date, :gym_name, :notes
                     :notes,
                     :boulder_type,
                     :nickname
+      json.tags sclimb&.tags, :id, :tag, :category
     end
   end
 end

@@ -27,6 +27,7 @@ class SessionClimb < ApplicationRecord
   belongs_to :boulder
   belongs_to :session
   belongs_to :user
+  has_many :tags, through: :boulder
 
   scope :sent, -> { where(percent_finished: 100) }
   scope :warmup, -> { where(warmup: true) }

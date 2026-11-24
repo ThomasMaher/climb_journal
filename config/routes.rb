@@ -20,8 +20,12 @@ Rails.application.routes.draw do
     get "/sessions", action: :sessions, on: :member
     resources :boulder_photos, only: %i[ create index destroy ]
   end
+
   resources :sessions, only: %i[ index show create destroy ] do
     get "session_stats", controller: :sessions, action: :session_stats
   end
+
   resources :session_climbs, only: %i[ show destroy create ]
+
+  resources :tags, only: :index
 end

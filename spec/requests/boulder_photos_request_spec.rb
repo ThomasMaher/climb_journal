@@ -65,4 +65,55 @@ RSpec.describe "Boulder Photos", type: :request do
       expect(JSON.parse(response.body)['errors']['image']).to include( "Image can't be blank" )
     end
   end
+
+  describe '#destroy' do
+    before do
+      user = create :user, first_name: 'Yufei', last_name: 'Pan', password: 'password'
+      boulder = create :boulder, created_by: user, nickname: 'Test Boulder'
+      create :boulder_photo, boulder: boulder, user: user, caption: 'test', image: fixture_file_upload('spec/fixtures/files/boulder1.jpg', 'image/jpeg')
+      post '/login', params: { user: { username: user.username, password: 'password' } }
+    end
+    let(:user) { User.last }
+    let(:boulder) { Boulder.find_by(nickname: 'Test Boulder') }
+    let(:boulder_photo) { BoulderPhoto.find_by(caption: 'test') }
+
+    it 'deletes a boulder photo' do
+      delete "/boulders/#{boulder.id}/boulder_photos/#{boulder_photo.id}", params: { format: :json }
+
+      expect(response).to have_http_status(:redirect)
+    end
+
+    it 'returns 404 if the user did not create the boulder' do
+      other_user = create :user
+      other_boulder = create :boulder, created_by: other_user, nickname: 'Other Boulder'
+      other_boulder_photo = create :boulder_photo, boulder: other_boulder, user: other_user, caption: '', image: fixture_file_upload('spec/fixtures/files/boulder1.jpg', 'image/jpeg')
+
+      delete "/boulders/#{other_boulder.id}/boulder_photos/#{other_boulder_photo.id}", params: { format: :json }
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'returns 401 if the boulder photo does not exist' do
+      delete "/boulders/#{boulder.id}/boulder_photos/-1", params: { format: :json }
+
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it 'returns 403 if boulder photo is not associated with selected boulder' do
+      other_boulder = create :boulder, created_by: user, nickname: 'Other Boulder test', vgrade_range_min: 5, vgrade_range_max: 5
+      other_boulder_photo = create :boulder_photo, boulder: other_boulder, user: user, caption: '', image: fixture_file_upload('spec/fixtures/files/boulder1.jpg', 'image/jpeg')
+
+      delete "/boulders/#{boulder.id}/boulder_photos/#{other_boulder_photo.id}", params: { format: :json }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+
+    it 'returns success: false if boulder cannot be destroyed' do
+      allow_any_instance_of(BoulderPhoto).to receive(:destroy).and_return(false)
+      delete "/boulders/#{boulder.id}/boulder_photos/#{boulder_photo.id}", params: { format: :json }
+
+      expect(response).to have_http_status(:unprocessable_entity)
+      expect(JSON.parse(response.body)['success']).to eq false
+    end
+  end
 end

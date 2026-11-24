@@ -27,6 +27,18 @@ class BoulderPhotosController < ApplicationController
     end
   end
 
+  def destroy
+    boulder_photo = BoulderPhoto.find_by(id: params[:id])
+    render json: { error: "No boulder photo with that id" }, status: :not_found and return unless boulder_photo.present?
+    render json: { error: "Photo does not belong to the selected boulder with id #{@boulder.id}"}, status: :unprocessable_entity and return unless @boulder.id == boulder_photo.boulder_id
+
+    if boulder_photo.destroy
+      redirect_to :boulder_boulder_photos
+    else
+      render json: { success: false}, status: :unprocessable_entity
+    end
+  end
+
 
   private
 

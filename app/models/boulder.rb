@@ -33,10 +33,13 @@ class Boulder < ApplicationRecord
   belongs_to :created_by, class_name: "User", foreign_key: :created_by_id, optional: true
   has_many :session_climbs
   has_many :boulder_photos
+  has_many :boulder_tags
+  has_many :tags, through: :boulder_tags
 
   before_validation :titleize_type
 
   accepts_nested_attributes_for :session_climbs
+  accepts_nested_attributes_for :boulder_tags
 
   # TODO: test these
   validates :vgrade_range_min, presence: true, numericality: { greater_than_or_equal_to: 0 }

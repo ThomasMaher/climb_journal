@@ -7,10 +7,10 @@ class BouldersController < ApplicationController
   end
 
   def show
-    boulder = Boulder.find(params[:id])
-    render json: {}, status: :not_found and return unless boulder.present?
-
-    render json: boulder
+    @boulder = Boulder.find(params[:id])
+    render json: {}, status: :not_found and return unless @boulder.present?
+    
+    render :show, formats: [:json]
   end
 
   def create
@@ -70,6 +70,7 @@ class BouldersController < ApplicationController
       :incline,
       :nickname,
       :created_by_id,
+      boulder_tags_attributes: [ :tag_id ],
       session_climbs_attributes: [
         :session_id,
         :user_id,

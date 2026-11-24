@@ -20,7 +20,27 @@ RSpec.describe BouldersController, type: :request do
 
       get "/boulders/#{boulder.id}"
       expect(response.status).to eq 200
-      expect(JSON.parse(response.body)).to eq boulder.as_json
+      expect(JSON.parse(response.body)['boulder_id']).to eq boulder.id
+      expect(JSON.parse(response.body)['nickname']).to eq 'Tracy'
+      expect(JSON.parse(response.body)['tags']).to be_empty
+      expect(JSON.parse(response.body)['creator_name']).to eq user.username
+    end
+
+    it 'returns boulder tags data' do
+      boulder = Boulder.create(
+        vgrade_range_min: 2,
+        vgrade_range_max: 3,
+        self_grade: 3,
+        boulder_type: 'Indoor',
+        nickname: 'Tracy',
+        created_by_id: user.id
+      )
+      crimp_tag = create :tag, tag: 'crimp', category: 'hold'
+      create :boulder_tag, tag: crimp_tag, boulder: boulder
+
+      get "/boulders/#{boulder.id}"
+      expect(response.status).to eq 200
+      expect(JSON.parse(response.body)['tags']).to eq [ { 'tag' => 'crimp', 'category' => 'hold', 'id' => crimp_tag.id } ]
     end
 
     it 'returns not found if the boulder does not exist by id' do

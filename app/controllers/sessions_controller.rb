@@ -42,6 +42,6 @@ class SessionsController < ApplicationController
     private
 
     def session_params
-        params.require(:session).permit(:date, :gym_name, :notes)
+        params.require(:session).permit(:date, :gym_name, :notes, :duration)
     end
 end

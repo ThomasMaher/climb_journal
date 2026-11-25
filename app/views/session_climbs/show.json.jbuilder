@@ -15,4 +15,7 @@ if @boulder.present?
                 :notes,
                 :boulder_type,
                 :nickname
+  json.tags @session_climb&.tags do |tag|
+    json.extract! tag, :id, :tag, :category
+  end
 end

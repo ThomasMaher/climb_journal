@@ -156,6 +156,23 @@ RSpec.describe BouldersController, type: :request do
       expect(errors["session_climbs.percent_finished"]).to include("Session climbs percent finished must be less than or equal to 100")
       expect(errors["session_climbs.notes"]).to include("Session climbs notes is too long (maximum is 400 characters)")
     end
+
+    it 'creates boulder tags when nested attributes are present' do
+      tag1 = create :tag, tag: 'power', category: 'move'
+      tag2 = create :tag, tag: 'crimps', category: 'hold'
+      post "/boulders", params: { boulder: {
+        vgrade_range_min: 2,
+        vgrade_range_max: 3,
+        indoor: true,
+        nickname: 'test1',
+        created_by_id: user.id,
+        boulder_tags_attributes: [tag1.id, tag2.id]
+      }, format: :json }
+
+      expect(response.status).to eq 200
+      expect(JSON.parse(response.body)['tags']).to include(tag1.id)
+      expect(JSON.parse(response.body)['tags']).to include(tag2.id)
+    end
   end
 
   describe '#user_boulder_data' do

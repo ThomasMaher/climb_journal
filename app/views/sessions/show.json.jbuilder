@@ -1,4 +1,4 @@
-json.extract! @session, :id, :date, :gym_name, :notes
+json.extract! @session, :id, :date, :gym_name, :notes, :duration
 [ :warmup, :not_warmup ].each do |warmup_type|
   json.set! warmup_type do
     json.array! @session.session_climbs.send(warmup_type).each do |sclimb|

@@ -17,8 +17,7 @@ if Rails.env.development?
     vgrade_range_min: 6,
     vgrade_range_max: 7,
     self_grade: 4,
-    incline: 0,
-    rating: 3,
+    incline: 'slab',
     boulder_type: 'Indoor',
     nickname: 'Yellow-spooky-slab',
     created_by_id: user.id
@@ -27,8 +26,7 @@ if Rails.env.development?
     vgrade_range_min: 2,
     vgrade_range_max: 3,
     self_grade: 4,
-    incline: 60,
-    rating: 4,
+    incline: 'intense',
     boulder_type: 'Indoor',
     nickname: 'Flowy-Orange-outdoor-cave',
     created_by_id: user.id

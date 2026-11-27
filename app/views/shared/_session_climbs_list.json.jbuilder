@@ -5,7 +5,6 @@ json.extract! sclimb&.boulder,
               :vgrade_range_max,
               :self_grade,
               :incline,
-              :rating,
               :notes,
               :boulder_type,
               :nickname

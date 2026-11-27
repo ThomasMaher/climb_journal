@@ -9,7 +9,6 @@ json.extract! @session, :id, :date, :gym_name, :notes, :duration
                     :vgrade_range_max,
                     :self_grade,
                     :incline,
-                    :rating,
                     :notes,
                     :boulder_type,
                     :nickname

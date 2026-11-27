@@ -34,7 +34,7 @@ RSpec.describe 'Users', type: :request do
         vgrade_range_min: 7,
         vgrade_range_max: 9,
         self_grade: 8,
-        incline: 10,
+        incline: 'mild',
         boulder_type: 'Indoor',
         nickname: 'burp',
         created_by_id: user.id
@@ -43,7 +43,7 @@ RSpec.describe 'Users', type: :request do
         vgrade_range_min: 5,
         vgrade_range_max: 5,
         self_grade: 5,
-        incline: 30,
+        incline: 'moderate',
         boulder_type: 'Indoor',
         nickname: 'hiccup',
         created_by_id: user.id

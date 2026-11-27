@@ -17,7 +17,7 @@ class BouldersController < ApplicationController
     render json: {
       errors: [ "Only one session climb allowed per session" ]
     }, status: :unprocessable_entity and return unless params_valid?
-    @boulder = Boulder.new(boulder_params.merge({ rating: 1 }))
+    @boulder = Boulder.new(boulder_params)
 
     if @boulder.save
       set_session_climb

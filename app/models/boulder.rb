@@ -6,8 +6,7 @@
 #  vgrade_range_min :integer          not null
 #  vgrade_range_max :integer
 #  self_grade       :integer
-#  incline          :integer
-#  rating           :integer
+#  incline          :string
 #  notes            :text
 #  boulder_type     :string
 #  nickname         :string(50)
@@ -21,7 +20,6 @@
 #  index_boulders_on_created_by_id     (created_by_id)
 #  index_boulders_on_incline           (incline)
 #  index_boulders_on_nickname          (nickname)
-#  index_boulders_on_rating            (rating)
 #  index_boulders_on_self_grade        (self_grade)
 #  index_boulders_on_vgrade_range_max  (vgrade_range_max)
 #  index_boulders_on_vgrade_range_min  (vgrade_range_min)
@@ -29,6 +27,7 @@
 
 class Boulder < ApplicationRecord
   BOULDER_TYPES = [ "Indoor", "Outdoor", "Kilter Board" ].freeze
+  INCLINE_VALUES = %w[ slab mild moderate intense ].freeze
 
   belongs_to :created_by, class_name: "User", foreign_key: :created_by_id, optional: true
   has_many :session_climbs
@@ -51,12 +50,11 @@ class Boulder < ApplicationRecord
               }, message: "must be greater than or equal to vgrade range minimum"
             }
   validates :self_grade, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
-  validates :incline, numericality: { greater_than_or_equal_to: 0, less_than_or_equal_to: 90 }, allow_nil: true
+  validates :incline, inclusion: INCLINE_VALUES, allow_nil: true
   validates :nickname,
             presence: true,
             length: { maximum: 50 },
             uniqueness: { scope: :created_by_id, message: "Each boulder you create must have a unique name." }
-  validates :rating, numericality: { greater_than_or_equal_to: 1, less_than_or_equal_to: 10 }, allow_nil: true
   validates :notes, length: { maximum: 400 }, allow_nil: true
   validates :boulder_type, inclusion: BOULDER_TYPES, allow_nil: true
   validates :created_by_id, presence: { message: "must have a creator." }

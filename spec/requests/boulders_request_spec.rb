@@ -117,7 +117,6 @@ RSpec.describe BouldersController, type: :request do
         vgrade_range_max: 2,
         self_grade: -1,
         nickname: 'a'*51,
-        rating: 0,
         boulder_type: 'Lead',
         notes: '1'*401
       } }

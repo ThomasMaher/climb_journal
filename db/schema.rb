@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_231754) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_27_220206) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -66,8 +66,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_231754) do
     t.integer "vgrade_range_min", null: false
     t.integer "vgrade_range_max"
     t.integer "self_grade"
-    t.integer "incline"
-    t.integer "rating"
+    t.string "incline"
     t.text "notes"
     t.string "boulder_type"
     t.string "nickname", limit: 50
@@ -78,7 +77,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_231754) do
     t.index ["created_by_id"], name: "index_boulders_on_created_by_id"
     t.index ["incline"], name: "index_boulders_on_incline"
     t.index ["nickname"], name: "index_boulders_on_nickname"
-    t.index ["rating"], name: "index_boulders_on_rating"
     t.index ["self_grade"], name: "index_boulders_on_self_grade"
     t.index ["vgrade_range_max"], name: "index_boulders_on_vgrade_range_max"
     t.index ["vgrade_range_min"], name: "index_boulders_on_vgrade_range_min"

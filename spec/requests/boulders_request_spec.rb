@@ -166,12 +166,13 @@ RSpec.describe BouldersController, type: :request do
         indoor: true,
         nickname: 'test1',
         created_by_id: user.id,
-        boulder_tags_attributes: [tag1.id, tag2.id]
+        boulder_tags_attributes: [{ tag_id: tag1.id }, { tag_id: tag2.id }]
       }, format: :json }
 
       expect(response.status).to eq 200
-      expect(JSON.parse(response.body)['tags']).to include(tag1.id)
-      expect(JSON.parse(response.body)['tags']).to include(tag2.id)
+      tags = JSON.parse(response.body)['tags'].map { |tag| tag['id'] }
+      expect(tags).to include(tag1.id)
+      expect(tags).to include(tag2.id)
     end
   end
 

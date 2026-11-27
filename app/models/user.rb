@@ -14,7 +14,7 @@
 class User < ActiveRecord::Base
   has_secure_password
 
-  has_many :sessions, -> { order(date: :desc) }, dependent: :destroy
+  has_many :sessions, dependent: :destroy
   has_many :session_climbs, dependent: :destroy
   has_many :boulders, through: :session_climbs
   has_many :created_boulders, foreign_key: :created_by_id, class_name: "Boulder"

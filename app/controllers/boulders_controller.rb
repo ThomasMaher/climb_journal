@@ -9,7 +9,7 @@ class BouldersController < ApplicationController
   def show
     @boulder = Boulder.find(params[:id])
     render json: {}, status: :not_found and return unless @boulder.present?
-    
+
     render :show, formats: [:json]
   end
 
@@ -21,7 +21,7 @@ class BouldersController < ApplicationController
 
     if @boulder.save
       set_session_climb
-      render json: @boulder and return unless @session_climb&.id.present?
+      render :show, formats: [:json] and return unless @session_climb&.id.present?
 
       redirect_to session_climb_path(@session_climb.id)
     else

@@ -1,6 +1,6 @@
 class SessionsController < ApplicationController
     def index
-        sessions = current_user.sessions
+        sessions = current_user.sessions.by_date
         render json: sessions
     end
 

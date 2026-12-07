@@ -4,22 +4,37 @@ class SessionStatsService
   end
 
   def run(highest_x: 5)
-    tag_stats = Proc.new do |tag|
-      {tag: tag.tag, total_climbs: tag.total_climbs, sent_climbs: tag.sent_climbs, send_rate: tag.send_rate}
+    send_stats = Proc.new do |tag|
+      {
+        tag: tag.tag,
+        total_climbs: tag.total_climbs,
+        sent_climbs: tag.sent_climbs,
+        send_rate: tag.send_rate,
+        attempts: tag.sent_climbs,
+        average_percent_complete: tag.average_percent_complete
+      }
     end
 
     {
       total_boulders: total_boulders,
       highest_grade_sent: highest_grade_sent,
       sends_by_grade: sends_by_grade,
-      x_highest_sends_by_tag: top_x_tags_for_climb_stat
+      x_highest_sends_by_tag: top_x_for_tags
                                 .order(sent_climbs: :desc)
                                 .limit(highest_x)
-                                .map(&tag_stats),
-      x_highest_send_rate_by_tag: top_x_tags_for_climb_stat
+                                .map(&send_stats),
+      x_highest_send_rate_by_tag: top_x_for_tags
                                 .order(send_rate: :desc)
                                 .limit(highest_x)
-                                .map(&tag_stats)
+                                .map(&send_stats),
+      x_highest_fall_rate_by_tag: top_x_for_tags
+                                .order(:fall_rate)
+                                .limit(highest_x)
+                                .map(&send_stats),
+      x_lowest_percent_by_tag: top_x_for_tags
+                                .order(:average_percent_complete)
+                                .limit(highest_x)
+                                .map(&send_stats)
     }
   end
 
@@ -41,16 +56,18 @@ class SessionStatsService
     result.map { |grade, count| { vgrade: grade, sends: count } }
   end
 
-  def top_x_tags_for_climb_stat
+  def top_x_for_tags
     Tag
       .joins(boulder_tags: {boulder: {session_climbs: :session}})
       .select(
         "tags.*",
         "COUNT(session_climbs.id) AS total_climbs",
+        "AVG(session_climbs.percent_finished) AS average_percent_complete",
         "SUM(CASE WHEN session_climbs.percent_finished = 100 THEN 1 ELSE 0 END) AS sent_climbs",
-        "100.0 * SUM(CASE WHEN session_climbs.percent_finished = 100 THEN 1 ELSE 0 END) / COUNT(session_climbs.id) AS send_rate"
+        "100.0 * SUM(CASE WHEN session_climbs.percent_finished = 100 THEN 1 ELSE 0 END) / COUNT(session_climbs.id) AS send_rate",
+        "100.0 * SUM(CASE WHEN session_climbs.percent_finished <> 100 THEN 1 ELSE 0 END) / COUNT(session_climbs.id) AS fall_rate"
       )
-      .where("sessions.id = ? AND session_climbs.percent_finished = 100", @session.id)
+      .where("sessions.id = ?", @session.id)
       .group('tags.id')
   end
 end

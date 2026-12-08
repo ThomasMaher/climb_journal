@@ -18,7 +18,7 @@ class SessionStatsService
     {
       total_boulders: total_boulders,
       highest_grade_sent: highest_grade_sent,
-      sends_by_grade: sends_by_grade,
+      climbs_by_grade: climbs_by_grade,
       x_highest_sends_by_tag: top_x_for_tags
                                 .order(sent_climbs: :desc)
                                 .limit(highest_x)
@@ -49,11 +49,19 @@ class SessionStatsService
     @session.session_climbs.not_warmup.max_by(&:vgrade_range_max)&.vgrade_range_max
   end
 
-  def sends_by_grade
-    result = @session.session_climbs.joins(:boulder).not_warmup.sent
+  def climbs_by_grade
+    result = @session.session_climbs
+                     .joins(:boulder)
+                     .not_warmup
+                     .select(
+                       "boulders.vgrade_range_max AS grade",
+                       "SUM(CASE WHEN session_climbs.percent_finished = 100 THEN 1 ELSE 0 END) AS send_count",
+                       "SUM(CASE WHEN session_climbs.percent_finished = 100 THEN attempts-1 ELSE attempts END) AS falls"
+                     )
+                    .group("boulders.vgrade_range_max")
+                    .order("boulders.vgrade_range_max")
 
-    result = result.group("boulders.vgrade_range_max").order("boulders.vgrade_range_max").count
-    result.map { |grade, count| { vgrade: grade, sends: count } }
+    result.map { |stat| { vgrade: stat.grade, sends: stat.send_count, falls: stat.falls } }
   end
 
   def top_x_for_tags
@@ -67,7 +75,7 @@ class SessionStatsService
         "100.0 * SUM(CASE WHEN session_climbs.percent_finished = 100 THEN 1 ELSE 0 END) / COUNT(session_climbs.id) AS send_rate",
         "100.0 * SUM(CASE WHEN session_climbs.percent_finished <> 100 THEN 1 ELSE 0 END) / COUNT(session_climbs.id) AS fall_rate"
       )
-      .where("sessions.id = ?", @session.id)
+      .where("(warmup = FALSE or warmup IS NULL) AND sessions.id = ?", @session.id)
       .group('tags.id')
   end
 end

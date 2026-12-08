@@ -15,6 +15,7 @@ RSpec.describe SessionStatsService do
       :session_climb,
       user: user,
       session: session,
+      attempts: 3,
       boulder: b1,
       percent_finished: 100
     )
@@ -28,7 +29,7 @@ RSpec.describe SessionStatsService do
 
       expect(results[:total_boulders]).to eq 1
       expect(results[:highest_grade_sent]).to eq 5
-      expect(results[:sends_by_grade]).to eq [ { vgrade: 5, sends: 1 } ]
+      expect(results[:climbs_by_grade]).to eq [ { vgrade: 5, sends: 1, falls: 2 } ]
     end
   end
 end

@@ -22,19 +22,23 @@ class SessionStatsService
       x_highest_sends_by_tag: top_x_for_tags
                                 .order(sent_climbs: :desc)
                                 .limit(highest_x)
-                                .map(&send_stats),
+                                .map(&send_stats)
+                                .sort_by {|r| r[:tag]},
       x_highest_send_rate_by_tag: top_x_for_tags
                                 .order(send_rate: :desc)
                                 .limit(highest_x)
-                                .map(&send_stats),
+                                .map(&send_stats)
+                                .sort_by {|r| r[:tag]},
       x_highest_fall_rate_by_tag: top_x_for_tags
                                 .order(:fall_rate)
                                 .limit(highest_x)
-                                .map(&send_stats),
+                                .map(&send_stats)
+                                .sort_by {|r| r[:tag]},
       x_lowest_percent_by_tag: top_x_for_tags
                                 .order(:average_percent_complete)
                                 .limit(highest_x)
                                 .map(&send_stats)
+                                .sort_by {|r| r[:tag]}
     }
   end
 

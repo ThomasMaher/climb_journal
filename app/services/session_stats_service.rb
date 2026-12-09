@@ -3,42 +3,19 @@ class SessionStatsService
     @session = session
   end
 
-  def run(highest_x: 5)
-    send_stats = Proc.new do |tag|
-      {
-        tag: tag.tag,
-        total_climbs: tag.total_climbs,
-        sent_climbs: tag.sent_climbs,
-        send_rate: tag.send_rate,
-        attempts: tag.sent_climbs,
-        average_percent_complete: tag.average_percent_complete
-      }
-    end
+  def limited_stats
+    {
+      total_boulders: total_boulders,
+      highest_grade_sent: highest_grade_sent,
+    }
+  end
 
+  def run
     {
       total_boulders: total_boulders,
       highest_grade_sent: highest_grade_sent,
       climbs_by_grade: climbs_by_grade,
-      x_highest_sends_by_tag: top_x_for_tags
-                                .order(sent_climbs: :desc)
-                                .limit(highest_x)
-                                .map(&send_stats)
-                                .sort_by {|r| r[:tag]},
-      x_highest_send_rate_by_tag: top_x_for_tags
-                                .order(send_rate: :desc)
-                                .limit(highest_x)
-                                .map(&send_stats)
-                                .sort_by {|r| r[:tag]},
-      x_highest_fall_rate_by_tag: top_x_for_tags
-                                .order(:fall_rate)
-                                .limit(highest_x)
-                                .map(&send_stats)
-                                .sort_by {|r| r[:tag]},
-      x_lowest_percent_by_tag: top_x_for_tags
-                                .order(:average_percent_complete)
-                                .limit(highest_x)
-                                .map(&send_stats)
-                                .sort_by {|r| r[:tag]}
+      climbs_by_tag: climbs_by_tag
     }
   end
 
@@ -68,18 +45,29 @@ class SessionStatsService
     result.map { |stat| { vgrade: stat.grade, sends: stat.send_count, falls: stat.falls } }
   end
 
-  def top_x_for_tags
-    Tag
+  def climbs_by_tag
+    result = Tag
       .joins(boulder_tags: {boulder: {session_climbs: :session}})
       .select(
         "tags.*",
-        "COUNT(session_climbs.id) AS total_climbs",
         "AVG(session_climbs.percent_finished) AS average_percent_complete",
+        "AVG(session_climbs.attempts) AS average_number_of_attempts",
         "SUM(CASE WHEN session_climbs.percent_finished = 100 THEN 1 ELSE 0 END) AS sent_climbs",
         "100.0 * SUM(CASE WHEN session_climbs.percent_finished = 100 THEN 1 ELSE 0 END) / COUNT(session_climbs.id) AS send_rate",
         "100.0 * SUM(CASE WHEN session_climbs.percent_finished <> 100 THEN 1 ELSE 0 END) / COUNT(session_climbs.id) AS fall_rate"
       )
       .where("(warmup = FALSE or warmup IS NULL) AND sessions.id = ?", @session.id)
       .group('tags.id')
+
+    result.map do |stat|
+      {
+        tag: stat.tag,
+        average_percent_complete: stat.average_percent_complete,
+        average_number_of_attempts: stat.average_number_of_attempts,
+        sent_climbs: stat.sent_climbs,
+        send_rate: stat.send_rate,
+        fall_rate: stat.fall_rate
+      }
+    end
   end
 end

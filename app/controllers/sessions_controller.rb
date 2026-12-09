@@ -35,7 +35,7 @@ class SessionsController < ApplicationController
         render json: { error: "No session found." }, status: :not_found and return unless session.present?
 
         session_stats_service = SessionStatsService.new(session)
-        render json: session_stats_service.run
+        render json: (stats_params[:limited] ? session_stats_service.limited_stats : session_stats_service.run)
     end
 
 
@@ -43,5 +43,9 @@ class SessionsController < ApplicationController
 
     def session_params
         params.require(:session).permit(:date, :gym_name, :notes, :duration)
+    end
+
+    def stats_params
+        params.permit(:limited)
     end
 end

@@ -19,7 +19,7 @@ RSpec.describe 'Users', type: :request do
     it 'returns 401 if user not logged in' do
       create :user, password: 'password'
 
-      get "/home_stats", params: { format: :json }
+      get "/home_stats", params: { format: :json, stats: {} }
       expect(response.status).to eq 401
     end
 
@@ -52,7 +52,10 @@ RSpec.describe 'Users', type: :request do
       SessionClimb.create(session_id: session1.id, user_id: user.id, boulder_id: boulder2.id, attempts: 10, percent_finished: 80)
       SessionClimb.create(session_id: session2.id, user_id: user.id, boulder_id: boulder2.id, attempts: 15, percent_finished: 100)
 
-      get "/home_stats", params: { format: :json }
+      get "/home_stats", params: {
+        format: :json,
+        stats: {grade_range: (5..9).to_a, date_range: [session1.date, session2.date]}
+      }
       result = JSON.parse(response.body)
       overall = result['overall']
       past_month = result['past_month']

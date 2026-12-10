@@ -31,4 +31,5 @@ class Session < ApplicationRecord
     scope :on_or_after, ->(start_date) {
         where("date >= ?", (start_date.is_a?(Date) ? start_date : Time.zone.now - start_date.days))
     }
+    scope :range, ->(date_range) { on_or_after(date_range[0]).where("date <= ?", date_range[1]) }
 end

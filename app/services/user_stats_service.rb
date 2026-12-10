@@ -10,6 +10,8 @@ class UserStatsService
   delegate :boulders, to: :user
   delegate :session_climbs, to: :user
 
+  DEFAULT_VGRADE_TYPE = 'vgrade_range_max'
+
   def run(days_ago: nil, warmup: false)
     @days_ago = days_ago
     @warmup = warmup
@@ -20,6 +22,31 @@ class UserStatsService
       most_frequented_gym: most_frequented_gym,
       sends_by_grade: sends_by_grade
     }
+  end
+
+  # Grade range ex: [v3, v5, v6, v7]
+  # Date range ex: [2025-01-01, 2026-12-31]
+  def sends_over_time(grade_range, date_range, vgrade_type = 'vgrade_range_max')
+    vgrade_columns = grade_range.map do |vgrade|
+      # Verify input so it can be used directly in SQL safely
+      return '' unless vgrade.is_a?(Integer)
+
+      "SUM(CASE WHEN #{vgrade_type} = '#{vgrade}' THEN 1 ELSE 0 END) AS v#{vgrade}, "
+    end.join()[0..-3]
+
+    result = @sessions
+      .select("sessions.date", vgrade_columns)
+      .range(date_range)
+      .where(
+        "session_climbs.warmup = FALSE AND
+        session_climbs.percent_finished = 100 AND
+        boulders.vgrade_range_max IN (?)",
+        grade_range
+      )
+      .group("sessions.date")
+      .to_a
+
+    result
   end
 
 

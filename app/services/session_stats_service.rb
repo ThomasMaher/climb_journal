@@ -27,7 +27,7 @@ class SessionStatsService
   end
 
   def highest_grade_sent
-    @session.session_climbs.not_warmup.max_by(&:vgrade_range_max)&.vgrade_range_max
+    @session.session_climbs.not_warmup.sent.max_by(&:vgrade_range_max)&.vgrade_range_max
   end
 
   def climbs_by_grade
